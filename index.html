@@ -73,16 +73,17 @@
   <!-- Main Content -->
   <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
 
+    <!-- Financial Year Selector (Global across all tabs) -->
+    <div class="flex items-center justify-between gap-2 bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200/80 shadow-sm">
+      <div>
+        <p class="text-xs font-semibold text-slate-800">Financial Year (1 Jul – 30 Jun)</p>
+        <p id="fyRangeHint" class="text-[11px] text-slate-500">Current year</p>
+      </div>
+      <select id="fySelect" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+    </div>
+
     <!-- TAB 1: HOME DASHBOARD -->
     <section id="tab-home" class="tab-panel active space-y-5">
-      <!-- Financial Year Selector -->
-      <div class="flex items-center justify-between gap-2 bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200/80 shadow-sm">
-        <div>
-          <p class="text-xs font-semibold text-slate-800">Financial Year (1 Jul – 30 Jun)</p>
-          <p id="fyRangeHint" class="text-[11px] text-slate-500">Current year</p>
-        </div>
-        <select id="fySelect" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-      </div>
 
       <!-- KPI Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -804,6 +805,24 @@ function writeTab(ss, name, headers, rows) {
 
       let selectedFY = getFYKey(todayStr);
 
+      function matchesFYDate(iso, fyKey) {
+        if (fyKey === 'ALL') return true;
+        return getFYKey(iso) === fyKey;
+      }
+
+      function plantMatchesFY(p, fyKey) {
+        if (fyKey === 'ALL') return true;
+        const sowFY = getFYKey(p.sowingDate);
+        const transFY = getFYKey(p.transplantDate);
+        if (sowFY || transFY) {
+          return sowFY === fyKey || transFY === fyKey;
+        }
+        const hasActivityInFY =
+          state.sales.some(function (s) { return s.plantName === p.name && getFYKey(s.date) === fyKey; }) ||
+          state.care.some(function (c) { return c.plantName === p.name && getFYKey(c.date) === fyKey; });
+        return hasActivityInFY || fyKey === getFYKey(todayStr);
+      }
+
       function showToast(msg) {
         const toast = document.getElementById('toast');
         toast.textContent = msg;
@@ -848,12 +867,14 @@ function writeTab(ss, name, headers, rows) {
 
       function populatePlantDropdowns() {
         const selects = [document.getElementById('carePlant'), document.getElementById('salePlant')];
+        const fyPlants = state.plants.filter(function (p) { return plantMatchesFY(p, selectedFY); });
+        const list = fyPlants.length > 0 ? fyPlants : state.plants;
         selects.forEach(function (sel) {
           const prev = sel.value;
-          if (state.plants.length === 0) {
+          if (list.length === 0) {
             sel.innerHTML = '<option value="General Greenhouse">General Greenhouse</option>';
           } else {
-            sel.innerHTML = state.plants.map(function (p) {
+            sel.innerHTML = list.map(function (p) {
               return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>';
             }).join('');
           }
@@ -871,6 +892,7 @@ function writeTab(ss, name, headers, rows) {
           const k1 = getFYKey(p.sowingDate); if (k1) fySet[k1] = true;
           const k2 = getFYKey(p.transplantDate); if (k2) fySet[k2] = true;
         });
+        state.care.forEach(function (c) { const k = getFYKey(c.date); if (k) fySet[k] = true; });
         state.sales.forEach(function (s) { const k = getFYKey(s.date); if (k) fySet[k] = true; });
         state.expenses.forEach(function (e) { const k = getFYKey(e.date); if (k) fySet[k] = true; });
         const fyKeys = Object.keys(fySet).sort().reverse();
@@ -892,21 +914,9 @@ function writeTab(ss, name, headers, rows) {
           }
         }
 
-        function plantMatchesFY(p, fyKey) {
-          if (fyKey === 'ALL') return true;
-          const sowFY = getFYKey(p.sowingDate);
-          const transFY = getFYKey(p.transplantDate);
-          if (sowFY || transFY) {
-            return sowFY === fyKey || transFY === fyKey;
-          }
-          const hasActivityInFY =
-            state.sales.some(function (s) { return s.plantName === p.name && getFYKey(s.date) === fyKey; }) ||
-            state.care.some(function (c) { return c.plantName === p.name && getFYKey(c.date) === fyKey; });
-          return hasActivityInFY || fyKey === currentFY;
-        }
-
-        const fySales = selectedFY === 'ALL' ? state.sales : state.sales.filter(function (s) { return getFYKey(s.date) === selectedFY; });
-        const fyExpenses = selectedFY === 'ALL' ? state.expenses : state.expenses.filter(function (e) { return getFYKey(e.date) === selectedFY; });
+        const fyCare = state.care.filter(function (c) { return matchesFYDate(c.date, selectedFY); });
+        const fySales = state.sales.filter(function (s) { return matchesFYDate(s.date, selectedFY); });
+        const fyExpenses = state.expenses.filter(function (e) { return matchesFYDate(e.date, selectedFY); });
 
         const activePlants = state.plants.filter(function (p) {
           return p.status !== 'Completed' && plantMatchesFY(p, selectedFY);
@@ -926,7 +936,7 @@ function writeTab(ss, name, headers, rows) {
         document.getElementById('kpiExpenses').textContent = fmtMRU(totalExp);
         document.getElementById('kpiNet').textContent = fmtMRU(net);
 
-        const pending = state.sales.filter(function (s) { return s.status !== 'Paid'; });
+        const pending = fySales.filter(function (s) { return s.status !== 'Paid'; });
         document.getElementById('pendingCountBadge').textContent = pending.length;
         const pendingContainer = document.getElementById('homePendingList');
         if (pending.length === 0) {
@@ -951,9 +961,9 @@ function writeTab(ss, name, headers, rows) {
         }
 
         const recent = []
-          .concat(state.care.map(function (c) { return { date: c.date, title: c.activity + ' — ' + c.plantName, sub: c.product || c.notes || 'Care log', tag: 'Care' }; }))
-          .concat(state.sales.map(function (s) { return { date: s.date, title: s.qty + ' kg ' + s.plantName + ' (' + s.grade + ')', sub: s.retailer + ' • ' + fmtMRU(s.amount), tag: s.status }; }))
-          .concat(state.expenses.map(function (e) { return { date: e.date, title: e.item, sub: e.type + ' • ' + fmtMRU(e.amount), tag: 'Expense' }; }))
+          .concat(fyCare.map(function (c) { return { date: c.date, title: c.activity + ' — ' + c.plantName, sub: c.product || c.notes || 'Care log', tag: 'Care' }; }))
+          .concat(fySales.map(function (s) { return { date: s.date, title: s.qty + ' kg ' + s.plantName + ' (' + s.grade + ')', sub: s.retailer + ' • ' + fmtMRU(s.amount), tag: s.status }; }))
+          .concat(fyExpenses.map(function (e) { return { date: e.date, title: e.item, sub: e.type + ' • ' + fmtMRU(e.amount), tag: 'Expense' }; }))
           .sort(function (a, b) { return b.date.localeCompare(a.date); })
           .slice(0, 6);
 
@@ -977,11 +987,12 @@ function writeTab(ss, name, headers, rows) {
 
       function renderPlants() {
         const container = document.getElementById('plantsList');
-        if (state.plants.length === 0) {
-          container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">No plants added yet.</div>';
+        const list = state.plants.filter(function (p) { return plantMatchesFY(p, selectedFY); });
+        if (list.length === 0) {
+          container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">No plants for ' + esc(formatFYLabel(selectedFY)) + '.</div>';
           return;
         }
-        container.innerHTML = state.plants.map(function (p) {
+        container.innerHTML = list.map(function (p) {
           return (
             '<div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">' +
               '<div class="flex items-start justify-between gap-2">' +
@@ -1006,7 +1017,7 @@ function writeTab(ss, name, headers, rows) {
       function renderCare() {
         const container = document.getElementById('careList');
         const list = state.care
-          .filter(function (c) { return careFilter === 'All' || c.activity === careFilter; })
+          .filter(function (c) { return matchesFYDate(c.date, selectedFY) && (careFilter === 'All' || c.activity === careFilter); })
           .slice()
           .sort(function (a, b) { return b.date.localeCompare(a.date); });
 
@@ -1034,7 +1045,7 @@ function writeTab(ss, name, headers, rows) {
       function renderSales() {
         const container = document.getElementById('salesList');
         const list = state.sales
-          .filter(function (s) { return saleFilter === 'All' || s.status === saleFilter; })
+          .filter(function (s) { return matchesFYDate(s.date, selectedFY) && (saleFilter === 'All' || s.status === saleFilter); })
           .slice()
           .sort(function (a, b) { return b.date.localeCompare(a.date); });
 
@@ -1119,7 +1130,7 @@ function writeTab(ss, name, headers, rows) {
       function renderExpenses() {
         const container = document.getElementById('expensesList');
         const list = state.expenses
-          .filter(function (e) { return expFilter === 'All' || e.type === expFilter; })
+          .filter(function (e) { return matchesFYDate(e.date, selectedFY) && (expFilter === 'All' || e.type === expFilter); })
           .slice()
           .sort(function (a, b) { return b.date.localeCompare(a.date); });
 
@@ -1177,8 +1188,8 @@ function writeTab(ss, name, headers, rows) {
       }
 
       function renderAll() {
-        populatePlantDropdowns();
         renderHome();
+        populatePlantDropdowns();
         renderPlants();
         renderCare();
         renderSales();
@@ -1434,7 +1445,7 @@ function writeTab(ss, name, headers, rows) {
 
       document.getElementById('fySelect').addEventListener('change', function () {
         selectedFY = this.value;
-        renderHome();
+        renderAll();
       });
 
       // Navigation listeners

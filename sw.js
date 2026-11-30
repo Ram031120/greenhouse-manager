@@ -1,4 +1,4 @@
-const CACHE_NAME = 'greenhouse-manager-v3';
+const CACHE_NAME = 'greenhouse-manager-v4';
 
 const SHELL_ASSETS = [
   './',
