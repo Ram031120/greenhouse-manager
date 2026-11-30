@@ -264,7 +264,7 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="saleQty" class="block text-xs font-medium text-slate-600 mb-1">Qty Harvested (kg) *</label>
+            <label id="saleQtyLabel" for="saleQty" class="block text-xs font-medium text-slate-600 mb-1">Qty Harvested (kg) *</label>
             <input id="saleQty" type="number" step="0.1" min="0" required placeholder="e.g., 25.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div>
@@ -780,6 +780,39 @@ function writeTab(ss, name, headers, rows) {
         return 'MRU ' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
       }
 
+      function getUnitForPlant(plantName) {
+        return String(plantName || '').toLowerCase().indexOf('lettuce') !== -1 ? 'pcs' : 'kg';
+      }
+
+      function getSaleUnit(sale) {
+        if (sale && sale.unit) return sale.unit;
+        return getUnitForPlant(sale && sale.plantName);
+      }
+
+      function fmtQtyNum(num, unit) {
+        const n = Number(num) || 0;
+        if (unit === 'pcs') return Math.round(n).toLocaleString('en-US');
+        return n.toFixed(1).replace(/\.0$/, '');
+      }
+
+      function fmtQty(num, unit) {
+        return fmtQtyNum(num, unit) + ' ' + unit;
+      }
+
+      function fmtHarvestTotals(salesList) {
+        let totalKg = 0;
+        let totalPcs = 0;
+        salesList.forEach(function (s) {
+          const q = Number(s.qty) || 0;
+          if (getSaleUnit(s) === 'pcs') totalPcs += q;
+          else totalKg += q;
+        });
+        const parts = [];
+        if (totalKg > 0) parts.push(fmtQty(totalKg, 'kg'));
+        if (totalPcs > 0) parts.push(fmtQty(totalPcs, 'pcs'));
+        return parts.length > 0 ? parts.join(' + ') : '0 kg';
+      }
+
       function fmtDate(iso) {
         if (!iso) return '—';
         const parts = String(iso).split('-');
@@ -882,6 +915,18 @@ function writeTab(ss, name, headers, rows) {
             sel.value = prev;
           }
         });
+        updateSaleQtyLabel();
+      }
+
+      function updateSaleQtyLabel() {
+        const plantSel = document.getElementById('salePlant');
+        const label = document.getElementById('saleQtyLabel');
+        const input = document.getElementById('saleQty');
+        if (!plantSel || !label || !input) return;
+        const unit = getUnitForPlant(plantSel.value);
+        label.textContent = 'Qty Harvested (' + unit + ') *';
+        input.placeholder = unit === 'pcs' ? 'e.g., 100' : 'e.g., 25.5';
+        input.step = unit === 'pcs' ? '1' : '0.1';
       }
 
       function renderHome() {
@@ -921,7 +966,6 @@ function writeTab(ss, name, headers, rows) {
         const activePlants = state.plants.filter(function (p) {
           return p.status !== 'Completed' && plantMatchesFY(p, selectedFY);
         }).length;
-        const totalKg = fySales.reduce(function (sum, s) { return sum + (Number(s.qty) || 0); }, 0);
         const totalSales = fySales.reduce(function (sum, s) { return sum + (Number(s.amount) || 0); }, 0);
         const unpaid = fySales
           .filter(function (s) { return s.status !== 'Paid'; })
@@ -930,7 +974,7 @@ function writeTab(ss, name, headers, rows) {
         const net = totalSales - totalExp;
 
         document.getElementById('kpiPlants').textContent = activePlants;
-        document.getElementById('kpiHarvest').textContent = totalKg.toFixed(1).replace(/\.0$/, '') + ' kg';
+        document.getElementById('kpiHarvest').textContent = fmtHarvestTotals(fySales);
         document.getElementById('kpiSales').textContent = fmtMRU(totalSales);
         document.getElementById('kpiUnpaid').textContent = fmtMRU(unpaid);
         document.getElementById('kpiExpenses').textContent = fmtMRU(totalExp);
@@ -949,7 +993,7 @@ function writeTab(ss, name, headers, rows) {
               '<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-amber-50/60 border border-amber-200">' +
                 '<div class="min-w-0">' +
                   '<p class="text-sm font-semibold text-slate-900 truncate">' + esc(s.retailer) + '</p>' +
-                  '<p class="text-xs text-slate-600">' + esc(fmtDate(s.date)) + ' &bull; ' + esc(s.qty) + ' kg (' + esc(s.grade) + ')' + fyTag + '</p>' +
+                  '<p class="text-xs text-slate-600">' + esc(fmtDate(s.date)) + ' &bull; ' + esc(fmtQty(s.qty, getSaleUnit(s))) + ' (' + esc(s.grade) + ')' + fyTag + '</p>' +
                 '</div>' +
                 '<div class="flex items-center gap-2 shrink-0">' +
                   '<span class="text-sm font-bold text-amber-900">' + fmtMRU(s.amount) + '</span>' +
@@ -962,7 +1006,7 @@ function writeTab(ss, name, headers, rows) {
 
         const recent = []
           .concat(fyCare.map(function (c) { return { date: c.date, title: c.activity + ' — ' + c.plantName, sub: c.product || c.notes || 'Care log', tag: 'Care' }; }))
-          .concat(fySales.map(function (s) { return { date: s.date, title: s.qty + ' kg ' + s.plantName + ' (' + s.grade + ')', sub: s.retailer + ' • ' + fmtMRU(s.amount), tag: s.status }; }))
+          .concat(fySales.map(function (s) { return { date: s.date, title: fmtQty(s.qty, getSaleUnit(s)) + ' ' + s.plantName + ' (' + s.grade + ')', sub: s.retailer + ' • ' + fmtMRU(s.amount), tag: s.status }; }))
           .concat(fyExpenses.map(function (e) { return { date: e.date, title: e.item, sub: e.type + ' • ' + fmtMRU(e.amount), tag: 'Expense' }; }))
           .sort(function (a, b) { return b.date.localeCompare(a.date); })
           .slice(0, 6);
@@ -1049,9 +1093,8 @@ function writeTab(ss, name, headers, rows) {
           .slice()
           .sort(function (a, b) { return b.date.localeCompare(a.date); });
 
-        const sumKg = list.reduce(function (acc, s) { return acc + (Number(s.qty) || 0); }, 0);
         const sumAmt = list.reduce(function (acc, s) { return acc + (Number(s.amount) || 0); }, 0);
-        document.getElementById('salesFilterSummary').textContent = sumKg.toFixed(1).replace(/\.0$/, '') + ' kg • ' + fmtMRU(sumAmt);
+        document.getElementById('salesFilterSummary').textContent = fmtHarvestTotals(list) + ' • ' + fmtMRU(sumAmt);
 
         if (list.length === 0) {
           container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">No harvest or sales logs match this filter.</div>';
@@ -1065,6 +1108,7 @@ function writeTab(ss, name, headers, rows) {
             const plantOpts = plantNames.map(function (pn) {
               return '<option value="' + esc(pn) + '"' + (pn === s.plantName ? ' selected' : '') + '>' + esc(pn) + '</option>';
             }).join('');
+            const editUnit = getSaleUnit(s);
             return (
               '<div class="bg-white rounded-2xl p-3.5 border-2 border-amber-400 shadow-sm space-y-2.5" data-inline-sale="' + esc(s.id) + '">' +
                 '<div class="grid grid-cols-2 gap-2">' +
@@ -1072,7 +1116,7 @@ function writeTab(ss, name, headers, rows) {
                   '<select data-field="plantName" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">' + plantOpts + '</select>' +
                 '</div>' +
                 '<div class="grid grid-cols-2 gap-2">' +
-                  '<input type="number" step="0.1" min="0" data-field="qty" value="' + esc(s.qty) + '" placeholder="Qty (kg)" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />' +
+                  '<input type="number" step="' + (editUnit === 'pcs' ? '1' : '0.1') + '" min="0" data-field="qty" value="' + esc(s.qty) + '" placeholder="Qty (' + editUnit + ')" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />' +
                   '<select data-field="grade" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">' +
                     '<option value="Grade A"' + (s.grade === 'Grade A' ? ' selected' : '') + '>Grade A</option>' +
                     '<option value="Grade B"' + (s.grade === 'Grade B' ? ' selected' : '') + '>Grade B</option>' +
@@ -1110,7 +1154,7 @@ function writeTab(ss, name, headers, rows) {
                     '<span class="text-xs text-slate-500">' + esc(fmtDate(s.date)) + '</span>' +
                   '</div>' +
                   '<p class="text-sm font-bold text-slate-900 mt-1">' + esc(s.retailer) + '</p>' +
-                  '<p class="text-xs text-slate-600">' + esc(s.plantName) + ' &bull; ' + esc(s.qty) + ' kg</p>' +
+                  '<p class="text-xs text-slate-600">' + esc(s.plantName) + ' &bull; ' + esc(fmtQty(s.qty, getSaleUnit(s))) + '</p>' +
                 '</div>' +
                 '<div class="text-right shrink-0">' +
                   '<p class="text-sm font-bold text-slate-900">' + fmtMRU(s.amount) + '</p>' +
@@ -1299,7 +1343,7 @@ function writeTab(ss, name, headers, rows) {
         document.getElementById('recRetailer').textContent = sale.retailer || 'Retailer';
         document.getElementById('recRowDate').textContent = dateStr;
         document.getElementById('recRowPlant').textContent = plantLabel + ' (' + (sale.grade || '') + ')';
-        document.getElementById('recRowQty').textContent = (sale.qty || 0) + ' kg';
+        document.getElementById('recRowQty').textContent = fmtQty(sale.qty, getSaleUnit(sale));
         document.getElementById('recRowAmt').textContent = fmtMRU(totalSales);
         document.getElementById('recTotalSales').textContent = fmtMRU(totalSales);
         document.getElementById('recAmountPaid').textContent = fmtMRU(amountPaid);
@@ -1355,7 +1399,7 @@ function writeTab(ss, name, headers, rows) {
         doc.text('Date', 20, 71.5);
         doc.text('Plant', 48, 71.5);
         doc.text('Grade', 102, 71.5);
-        doc.text('Qty (kg)', 130, 71.5);
+        doc.text('Qty', 130, 71.5);
         doc.text('Status', 155, 71.5);
         doc.text('Amount', 190, 71.5, { align: 'right' });
 
@@ -1366,7 +1410,7 @@ function writeTab(ss, name, headers, rows) {
         doc.text(dateStr, 20, 83);
         doc.text(String(plantLabel).slice(0, 26), 48, 83);
         doc.text(String(sale.grade || ''), 102, 83);
-        doc.text(String(sale.qty || 0) + ' kg', 130, 83);
+        doc.text(fmtQty(sale.qty, getSaleUnit(sale)), 130, 83);
         doc.text(String(sale.status || ''), 155, 83);
         doc.text(fmtMRU(totalSales), 190, 83, { align: 'right' });
         doc.setDrawColor(226, 232, 240);
@@ -1447,6 +1491,7 @@ function writeTab(ss, name, headers, rows) {
         selectedFY = this.value;
         renderAll();
       });
+      document.getElementById('salePlant').addEventListener('change', updateSaleQtyLabel);
 
       // Navigation listeners
       document.querySelectorAll('.nav-btn').forEach(function (btn) {
@@ -1917,18 +1962,18 @@ function writeTab(ss, name, headers, rows) {
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', function () {
-        const lines = ['Section,Date,Plant/Item,Detail,Qty_kg,Grade,Retailer/Type,Amount_MRU,Status/Notes'];
+        const lines = ['Section,Date,Plant/Item,Detail,Qty,Unit,Grade,Retailer/Type,Amount_MRU,Status/Notes'];
         state.plants.forEach(function (p) {
-          lines.push(['Plant', p.sowingDate ? fmtDate(p.sowingDate) : '', p.name, 'Transplant:' + (p.transplantDate ? fmtDate(p.transplantDate) : ''), '', '', '', '', p.status].map(csvEsc).join(','));
+          lines.push(['Plant', p.sowingDate ? fmtDate(p.sowingDate) : '', p.name, 'Transplant:' + (p.transplantDate ? fmtDate(p.transplantDate) : ''), '', '', '', '', '', p.status].map(csvEsc).join(','));
         });
         state.care.forEach(function (c) {
-          lines.push(['Care', fmtDate(c.date), c.plantName, c.activity + ' ' + c.product, '', '', '', '', c.notes].map(csvEsc).join(','));
+          lines.push(['Care', fmtDate(c.date), c.plantName, c.activity + ' ' + c.product, '', '', '', '', '', c.notes].map(csvEsc).join(','));
         });
         state.sales.forEach(function (s) {
-          lines.push(['HarvestSale', fmtDate(s.date), s.plantName, '', s.qty, s.grade, s.retailer, s.amount, s.status].map(csvEsc).join(','));
+          lines.push(['HarvestSale', fmtDate(s.date), s.plantName, '', s.qty, getSaleUnit(s), s.grade, s.retailer, s.amount, s.status].map(csvEsc).join(','));
         });
         state.expenses.forEach(function (e) {
-          lines.push(['Expense', fmtDate(e.date), e.item, '', '', '', e.type, e.amount, e.notes].map(csvEsc).join(','));
+          lines.push(['Expense', fmtDate(e.date), e.item, '', '', '', '', e.type, e.amount, e.notes].map(csvEsc).join(','));
         });
         function csvEsc(v) {
           return '"' + String(v || '').replace(/"/g, '""') + '"';
