@@ -867,6 +867,10 @@ function writeTab(ss, name, headers, rows) {
         const currentFY = getFYKey(todayStr);
         const fySet = {};
         fySet[currentFY] = true;
+        state.plants.forEach(function (p) {
+          const k1 = getFYKey(p.sowingDate); if (k1) fySet[k1] = true;
+          const k2 = getFYKey(p.transplantDate); if (k2) fySet[k2] = true;
+        });
         state.sales.forEach(function (s) { const k = getFYKey(s.date); if (k) fySet[k] = true; });
         state.expenses.forEach(function (e) { const k = getFYKey(e.date); if (k) fySet[k] = true; });
         const fyKeys = Object.keys(fySet).sort().reverse();
@@ -888,10 +892,25 @@ function writeTab(ss, name, headers, rows) {
           }
         }
 
+        function plantMatchesFY(p, fyKey) {
+          if (fyKey === 'ALL') return true;
+          const sowFY = getFYKey(p.sowingDate);
+          const transFY = getFYKey(p.transplantDate);
+          if (sowFY || transFY) {
+            return sowFY === fyKey || transFY === fyKey;
+          }
+          const hasActivityInFY =
+            state.sales.some(function (s) { return s.plantName === p.name && getFYKey(s.date) === fyKey; }) ||
+            state.care.some(function (c) { return c.plantName === p.name && getFYKey(c.date) === fyKey; });
+          return hasActivityInFY || fyKey === currentFY;
+        }
+
         const fySales = selectedFY === 'ALL' ? state.sales : state.sales.filter(function (s) { return getFYKey(s.date) === selectedFY; });
         const fyExpenses = selectedFY === 'ALL' ? state.expenses : state.expenses.filter(function (e) { return getFYKey(e.date) === selectedFY; });
 
-        const activePlants = state.plants.filter(function (p) { return p.status !== 'Completed'; }).length;
+        const activePlants = state.plants.filter(function (p) {
+          return p.status !== 'Completed' && plantMatchesFY(p, selectedFY);
+        }).length;
         const totalKg = fySales.reduce(function (sum, s) { return sum + (Number(s.qty) || 0); }, 0);
         const totalSales = fySales.reduce(function (sum, s) { return sum + (Number(s.amount) || 0); }, 0);
         const unpaid = fySales
