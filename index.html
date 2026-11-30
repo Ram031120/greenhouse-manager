@@ -419,6 +419,7 @@
           <button id="syncNowBtn" type="button" class="py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Push All to Sheet</button>
         </div>
         <button id="copyMobileLinkBtn" type="button" class="w-full py-2 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100">Copy 1-Tap Mobile Sync Link (Send to Phone)</button>
+        <p class="text-[11px] text-slate-500">Tip: On iPhone Home Screen, you can paste either the /exec URL or your 1-Tap Mobile Sync Link above and tap Save URL.</p>
       </div>
 
 
@@ -652,10 +653,39 @@ function writeTab(ss, name, headers, rows) {
         ]
       };
 
+      function normalizeSyncInputs(rawUrl, rawSecret) {
+        let u = String(rawUrl || '').trim();
+        let sec = String(rawSecret || '').trim();
+        if (u && (u.indexOf('?url=') !== -1 || u.indexOf('&url=') !== -1)) {
+          try {
+            const parsed = new URL(u, window.location.href);
+            const extractedUrl = parsed.searchParams.get('url');
+            const extractedSec = parsed.searchParams.get('secret');
+            if (extractedUrl && extractedUrl.trim()) {
+              u = extractedUrl.trim();
+            }
+            if (extractedSec !== null && extractedSec.trim()) {
+              sec = extractedSec.trim();
+            }
+          } catch (e) {}
+        }
+        return { url: u, secret: sec };
+      }
+
       let scriptUrl = loadUrl();
       let syncSecret = loadSecret();
       let lastSyncTime = '';
       let lastPullMs = 0;
+
+      (function normalizeStoredSync() {
+        const norm = normalizeSyncInputs(scriptUrl, syncSecret);
+        if (norm.url !== scriptUrl || norm.secret !== syncSecret) {
+          scriptUrl = norm.url;
+          syncSecret = norm.secret;
+          saveUrl(scriptUrl);
+          saveSecret(syncSecret);
+        }
+      })();
 
       (function applyUrlParams() {
         try {
@@ -1148,6 +1178,9 @@ function writeTab(ss, name, headers, rows) {
           await fetch(scriptUrl, {
             method: 'POST',
             mode: 'no-cors',
+            credentials: 'omit',
+            redirect: 'follow',
+            cache: 'no-store',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               secret: syncSecret,
@@ -1163,7 +1196,9 @@ function writeTab(ss, name, headers, rows) {
           document.getElementById('syncBadgeText').textContent = 'Google Sheets Connected • ' + lastSyncTime;
           if (!silent) showToast('Synced to Google Sheets');
         } catch (err) {
-          document.getElementById('syncBadgeText').textContent = 'Offline — saved locally';
+          document.getElementById('syncBadgeText').textContent = navigator.onLine === false
+            ? 'Offline — saved locally'
+            : 'Sync error — saved locally';
           if (!silent) showToast('Sync failed — saved locally');
         }
       }
@@ -1176,9 +1211,23 @@ function writeTab(ss, name, headers, rows) {
         document.getElementById('syncBadgeText').textContent = 'Syncing from Google Sheets...';
         try {
           const sep = scriptUrl.indexOf('?') === -1 ? '?' : '&';
-          const url = scriptUrl + sep + 'secret=' + encodeURIComponent(syncSecret || '');
-          const res = await fetch(url);
-          const data = await res.json();
+          const url = scriptUrl + sep + 'secret=' + encodeURIComponent(syncSecret || '') + '&_t=' + Date.now();
+          const res = await fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (parseErr) {
+            document.getElementById('syncBadgeText').textContent = 'Sync error — check /exec URL & Access';
+            if (!silent) showToast('Sheet returned non-JSON — use /exec URL & set Access to Anyone');
+            return;
+          }
           if (!data || !data.ok) {
             document.getElementById('syncBadgeText').textContent = 'Google Sheets Connected';
             if (!silent) showToast((data && data.error) ? data.error : 'Could not load from Sheet');
@@ -1197,8 +1246,13 @@ function writeTab(ss, name, headers, rows) {
           renderAll();
           if (!silent) showToast('Loaded latest data from Google Sheets');
         } catch (err) {
-          document.getElementById('syncBadgeText').textContent = 'Offline — showing saved copy';
-          if (!silent) showToast('Could not load from Sheet — check URL & redeploy');
+          if (navigator.onLine === false) {
+            document.getElementById('syncBadgeText').textContent = 'Offline — showing saved copy';
+            if (!silent) showToast('Offline — showing saved copy');
+          } else {
+            document.getElementById('syncBadgeText').textContent = 'Sync error — tap Sheets Sync to check URL';
+            if (!silent) showToast('Sync failed (' + (err && err.message ? err.message : 'network/CORS') + ') — check /exec URL & set Access to Anyone');
+          }
         }
       }
 
@@ -1759,12 +1813,23 @@ function writeTab(ss, name, headers, rows) {
         document.getElementById('syncModal').classList.add('hidden');
       });
       document.getElementById('saveScriptUrlBtn').addEventListener('click', function () {
-        scriptUrl = document.getElementById('scriptUrlInput').value.trim();
-        syncSecret = document.getElementById('syncSecretInput').value.trim();
+        const norm = normalizeSyncInputs(
+          document.getElementById('scriptUrlInput').value,
+          document.getElementById('syncSecretInput').value
+        );
+        scriptUrl = norm.url;
+        syncSecret = norm.secret;
+        document.getElementById('scriptUrlInput').value = scriptUrl;
+        document.getElementById('syncSecretInput').value = syncSecret;
         saveUrl(scriptUrl);
         saveSecret(syncSecret);
         renderAll();
-        showToast(scriptUrl ? 'Sync settings saved' : 'URL cleared (Local Mode)');
+        if (scriptUrl) {
+          showToast('Sync settings saved — loading...');
+          pullFromSheets(false);
+        } else {
+          showToast('URL cleared (Local Mode)');
+        }
       });
       document.getElementById('pullFromSheetBtn').addEventListener('click', function () {
         pullFromSheets(false);
