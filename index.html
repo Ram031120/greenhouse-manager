@@ -125,11 +125,15 @@
             <span class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center text-base font-bold shrink-0">+</span>
             <span>Spray / Prune / Mix</span>
           </button>
+          <button type="button" data-quick-tab="harvests" class="flex items-center gap-2 p-3 rounded-xl bg-teal-50 text-teal-900 font-medium text-sm hover:bg-teal-100 active:scale-[0.98] transition text-left">
+            <span class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center text-base font-bold shrink-0">+</span>
+            <span>Log Harvest</span>
+          </button>
           <button type="button" data-quick-tab="sales" class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 text-amber-900 font-medium text-sm hover:bg-amber-100 active:scale-[0.98] transition text-left">
             <span class="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center text-base font-bold shrink-0">+</span>
-            <span>Harvest &amp; Sale</span>
+            <span>Log Sale</span>
           </button>
-          <button type="button" data-quick-tab="expenses" class="flex items-center gap-2 p-3 rounded-xl bg-rose-50 text-rose-900 font-medium text-sm hover:bg-rose-100 active:scale-[0.98] transition text-left">
+          <button type="button" data-quick-tab="expenses" class="col-span-2 flex items-center gap-2 p-3 rounded-xl bg-rose-50 text-rose-900 font-medium text-sm hover:bg-rose-100 active:scale-[0.98] transition text-left">
             <span class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center text-base font-bold shrink-0">+</span>
             <span>Expense / Chemical</span>
           </button>
@@ -249,66 +253,132 @@
     </section>
 
     <!-- TAB 3: HARVEST & SALES -->
-    <section id="tab-sales" class="tab-panel space-y-4">
-      <form id="saleForm" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-        <h2 class="text-sm font-semibold text-slate-800">Log Harvest &amp; Retailer Sale</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="saleDate" class="block text-xs font-medium text-slate-600 mb-1">Date *</label>
-            <input id="saleDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-          <div>
-            <label for="salePlant" class="block text-xs font-medium text-slate-600 mb-1">Plant *</label>
-            <select id="salePlant" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label id="saleQtyLabel" for="saleQty" class="block text-xs font-medium text-slate-600 mb-1">Qty Harvested (kg) *</label>
-            <input id="saleQty" type="number" step="0.1" min="0" required placeholder="e.g., 25.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-          <div>
-            <label for="saleGrade" class="block text-xs font-medium text-slate-600 mb-1">Grade *</label>
-            <select id="saleGrade" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="Grade A">Grade A</option>
-              <option value="Grade B">Grade B</option>
-              <option value="Reject">Reject</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="saleRetailer" class="block text-xs font-medium text-slate-600 mb-1">Retailer Name *</label>
-            <input id="saleRetailer" type="text" required placeholder="e.g., Central Market Stall 4" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-          <div>
-            <label for="saleAmount" class="block text-xs font-medium text-slate-600 mb-1">Total Price (MRU) *</label>
-            <input id="saleAmount" type="number" step="1" min="0" required placeholder="e.g., 2400" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-          <div>
-            <label for="saleStatus" class="block text-xs font-medium text-slate-600 mb-1">Payment Status *</label>
-            <select id="saleStatus" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="Pending">Pending</option>
-              <option value="Paid">Paid</option>
-              <option value="Partial">Partial</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-semibold text-sm hover:bg-amber-700 active:scale-[0.99] transition">Save Harvest &amp; Sale</button>
-      </form>
-
-      <!-- Sales Filter & Totals -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="salesFilterBar">
-          <button type="button" data-sale-filter="All" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0">All</button>
-          <button type="button" data-sale-filter="Pending" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Pending</button>
-          <button type="button" data-sale-filter="Partial" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Partial</button>
-          <button type="button" data-sale-filter="Paid" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Paid</button>
-        </div>
-        <p id="salesFilterSummary" class="text-xs font-semibold text-slate-600">0 kg • MRU 0</p>
+    <section id="tab-sales" class="tab-panel space-y-5">
+      <!-- Sub-View Switcher -->
+      <div class="bg-slate-200/70 p-1 rounded-xl grid grid-cols-2 gap-1">
+        <button id="subBtnHarvests" type="button" class="py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition">Harvests</button>
+        <button id="subBtnSales" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">Sales &amp; Splits</button>
       </div>
 
-      <div class="space-y-2.5" id="salesList"></div>
+      <!-- Sub-View A: Harvest Batches -->
+      <div id="subViewHarvests" class="space-y-4">
+        <form id="harvestForm" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="harvestFormTitle" class="text-sm font-semibold text-slate-800">Log Harvest</h2>
+            <button id="cancelHarvestEditBtn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel Edit</button>
+          </div>
+          <input type="hidden" id="harvestEditId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="harvestDate" class="block text-xs font-medium text-slate-600 mb-1">Date *</label>
+              <input id="harvestDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="harvestPlant" class="block text-xs font-medium text-slate-600 mb-1">Plant *</label>
+              <select id="harvestPlant" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="harvestQtyLabel" for="harvestQty" class="block text-xs font-medium text-slate-600 mb-1">Qty Harvested (kg) *</label>
+              <input id="harvestQty" type="number" step="0.1" min="0" required placeholder="e.g., 55" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="harvestGrade" class="block text-xs font-medium text-slate-600 mb-1">Grade *</label>
+              <select id="harvestGrade" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Grade A">Grade A</option>
+                <option value="Grade B">Grade B</option>
+                <option value="Reject">Reject</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="harvestNotes" class="block text-xs font-medium text-slate-600 mb-1">Notes</label>
+            <input id="harvestNotes" type="text" placeholder="Optional notes (e.g., morning harvest, crates)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 text-white font-semibold text-sm hover:bg-teal-700 active:scale-[0.99] transition">Save Harvest</button>
+        </form>
+
+        <!-- Harvest Filter & Totals -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="harvestFilterBar">
+            <button type="button" data-harvest-filter="All" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0">All</button>
+            <button type="button" data-harvest-filter="In Stock" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">In Stock</button>
+            <button type="button" data-harvest-filter="Sold Out" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Sold Out</button>
+          </div>
+          <p id="harvestFilterSummary" class="text-xs font-semibold text-slate-600">0 kg harvested • 0 kg left</p>
+        </div>
+
+        <div class="space-y-2.5" id="harvestsList"></div>
+      </div>
+
+      <!-- Sub-View B: Sales & Splits -->
+      <div id="subViewSales" class="hidden space-y-4">
+        <form id="saleForm" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <h2 class="text-sm font-semibold text-slate-800">Log Retailer Sale</h2>
+          <div>
+            <label for="saleHarvestId" class="block text-xs font-medium text-slate-600 mb-1">Linked Harvest Batch (optional)</label>
+            <select id="saleHarvestId" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            <p id="saleHarvestHint" class="hidden text-xs mt-1 font-medium text-teal-700"></p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="saleDate" class="block text-xs font-medium text-slate-600 mb-1">Date *</label>
+              <input id="saleDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="salePlant" class="block text-xs font-medium text-slate-600 mb-1">Plant *</label>
+              <select id="salePlant" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="saleQtyLabel" for="saleQty" class="block text-xs font-medium text-slate-600 mb-1">Qty Sold (kg) *</label>
+              <input id="saleQty" type="number" step="0.1" min="0" required placeholder="e.g., 25.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="saleGrade" class="block text-xs font-medium text-slate-600 mb-1">Grade *</label>
+              <select id="saleGrade" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="Grade A">Grade A</option>
+                <option value="Grade B">Grade B</option>
+                <option value="Reject">Reject</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="saleRetailer" class="block text-xs font-medium text-slate-600 mb-1">Retailer Name *</label>
+              <input id="saleRetailer" type="text" required placeholder="e.g., Central Market Stall 4" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="saleAmount" class="block text-xs font-medium text-slate-600 mb-1">Total Price (MRU) *</label>
+              <input id="saleAmount" type="number" step="1" min="0" required placeholder="e.g., 2400" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="saleStatus" class="block text-xs font-medium text-slate-600 mb-1">Payment Status *</label>
+              <select id="saleStatus" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="Pending">Pending</option>
+                <option value="Paid">Paid</option>
+                <option value="Partial">Partial</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-semibold text-sm hover:bg-amber-700 active:scale-[0.99] transition">Save Sale</button>
+        </form>
+
+        <!-- Sales Filter & Totals -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="salesFilterBar">
+            <button type="button" data-sale-filter="All" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0">All</button>
+            <button type="button" data-sale-filter="Pending" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Pending</button>
+            <button type="button" data-sale-filter="Partial" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Partial</button>
+            <button type="button" data-sale-filter="Paid" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Paid</button>
+          </div>
+          <p id="salesFilterSummary" class="text-xs font-semibold text-slate-600">0 kg • MRU 0</p>
+        </div>
+
+        <div class="space-y-2.5" id="salesList"></div>
+      </div>
     </section>
 
     <!-- TAB 4: EXPENSES & CHEMICAL PURCHASES -->
@@ -545,8 +615,11 @@ function doGet(e) {
     care: readTab(ss, "Care_Logs").map(function(r, idx) {
       return { id: "c_gs_" + idx + "_" + Date.now(), date: toISO(r[0]), plantName: String(r[1] || ""), activity: String(r[2] || "Chemical Sprayed"), product: String(r[3] || ""), notes: String(r[4] || "") };
     }).filter(function(c) { return c.plantName; }),
+    harvests: readTab(ss, "Harvests").map(function(r, idx) {
+      return { id: String(r[0] || ("h_gs_" + idx + "_" + Date.now())), date: toISO(r[1]), plantName: String(r[2] || ""), qty: Number(r[3]) || 0, grade: String(r[4] || "Grade A"), notes: String(r[5] || "") };
+    }).filter(function(h) { return h.plantName || h.qty; }),
     sales: readTab(ss, "Harvest_Sales").map(function(r, idx) {
-      return { id: "s_gs_" + idx + "_" + Date.now(), date: toISO(r[0]), plantName: String(r[1] || ""), qty: Number(r[2]) || 0, grade: String(r[3] || "Grade A"), retailer: String(r[4] || ""), amount: Number(r[5]) || 0, status: String(r[6] || "Pending") };
+      return { id: "s_gs_" + idx + "_" + Date.now(), date: toISO(r[0]), plantName: String(r[1] || ""), qty: Number(r[2]) || 0, grade: String(r[3] || "Grade A"), retailer: String(r[4] || ""), amount: Number(r[5]) || 0, status: String(r[6] || "Pending"), harvestId: String(r[7] || "") };
     }).filter(function(s) { return s.retailer || s.plantName; }),
     expenses: readTab(ss, "Expenses").map(function(r, idx) {
       return { id: "e_gs_" + idx + "_" + Date.now(), date: toISO(r[0]), type: String(r[1] || "General Expense"), item: String(r[2] || ""), amount: Number(r[3]) || 0, notes: String(r[4] || "") };
@@ -588,8 +661,10 @@ function doPost(e) {
     (payload.plants || []).map(function(p) { return [p.id, p.name, p.sowingDate, p.transplantDate, p.status]; }));
   writeTab(ss, "Care_Logs", ["Date", "Plant Name", "Activity", "Chemical", "Notes"],
     (payload.care || []).map(function(c) { return [c.date, c.plantName, c.activity, c.product, c.notes]; }));
-  writeTab(ss, "Harvest_Sales", ["Date", "Plant Name", "Qty (kg)", "Grade", "Retailer", "Amount (MRU)", "Payment Status"],
-    (payload.sales || []).map(function(s) { return [s.date, s.plantName, s.qty, s.grade, s.retailer, s.amount, s.status]; }));
+  writeTab(ss, "Harvests", ["ID", "Date", "Plant Name", "Qty", "Grade", "Notes"],
+    (payload.harvests || []).map(function(h) { return [h.id, h.date, h.plantName, h.qty, h.grade, h.notes || ""]; }));
+  writeTab(ss, "Harvest_Sales", ["Date", "Plant Name", "Qty (kg)", "Grade", "Retailer", "Amount (MRU)", "Payment Status", "Harvest ID"],
+    (payload.sales || []).map(function(s) { return [s.date, s.plantName, s.qty, s.grade, s.retailer, s.amount, s.status, s.harvestId || ""]; }));
   writeTab(ss, "Expenses", ["Date", "Type", "Item", "Amount (MRU)", "Notes"],
     (payload.expenses || []).map(function(x) { return [x.date, x.type, x.item, x.amount, x.notes]; }));
   if (payload.syncCalendar) {
@@ -644,9 +719,12 @@ function writeTab(ss, name, headers, rows) {
           { id: 'c2', date: '2026-11-08', plantName: 'Tomatoes (F1)', activity: 'Pruning', product: '', notes: 'Removed lower suckers' },
           { id: 'c3', date: '2026-11-09', plantName: 'Sweet Peppers', activity: 'Solution Prepared', product: 'Calcium Nitrate + NPK', notes: '200L tank' }
         ],
+        harvests: [
+          { id: 'h1', date: '2026-11-10', plantName: 'Tomatoes (F1)', qty: 55, grade: 'Grade A', notes: 'Morning harvest' }
+        ],
         sales: [
-          { id: 's1', date: '2026-11-11', plantName: 'Tomatoes (F1)', qty: 32.5, grade: 'Grade A', retailer: 'Central Market Stall A', amount: 2600, status: 'Pending' },
-          { id: 's2', date: '2026-11-10', plantName: 'Tomatoes (F1)', qty: 18, grade: 'Grade B', retailer: 'Local Grocer B', amount: 1080, status: 'Paid' }
+          { id: 's1', date: '2026-11-11', plantName: 'Tomatoes (F1)', qty: 32.5, grade: 'Grade A', retailer: 'Central Market Stall A', amount: 2600, status: 'Pending', harvestId: 'h1' },
+          { id: 's2', date: '2026-11-10', plantName: 'Tomatoes (F1)', qty: 18, grade: 'Grade B', retailer: 'Local Grocer B', amount: 1080, status: 'Paid', harvestId: 'h1' }
         ],
         expenses: [
           { id: 'e1', date: '2026-11-02', type: 'Chemical Purchase', item: 'Copper Fungicide (1L)', amount: 750, notes: 'Agro shop' },
@@ -710,6 +788,7 @@ function writeTab(ss, name, headers, rows) {
       })();
       let state = loadState();
       let careFilter = 'All';
+      let harvestFilter = 'All';
       let saleFilter = 'All';
       let expFilter = 'All';
       let editingExpId = null;
@@ -725,13 +804,14 @@ function writeTab(ss, name, headers, rows) {
             return {
               plants: Array.isArray(parsed.plants) ? parsed.plants : [],
               care: Array.isArray(parsed.care) ? parsed.care : [],
+              harvests: Array.isArray(parsed.harvests) ? parsed.harvests : [],
               sales: Array.isArray(parsed.sales) ? parsed.sales : [],
               expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
             };
           }
         } catch (e) {}
         if (scriptUrl) {
-          return { plants: [], care: [], sales: [], expenses: [] };
+          return { plants: [], care: [], harvests: [], sales: [], expenses: [] };
         }
         return JSON.parse(JSON.stringify(defaultData));
       }
@@ -851,6 +931,7 @@ function writeTab(ss, name, headers, rows) {
           return sowFY === fyKey || transFY === fyKey;
         }
         const hasActivityInFY =
+          state.harvests.some(function (h) { return h.plantName === p.name && getFYKey(h.date) === fyKey; }) ||
           state.sales.some(function (s) { return s.plantName === p.name && getFYKey(s.date) === fyKey; }) ||
           state.care.some(function (c) { return c.plantName === p.name && getFYKey(c.date) === fyKey; });
         return hasActivityInFY || fyKey === getFYKey(todayStr);
@@ -898,11 +979,47 @@ function writeTab(ss, name, headers, rows) {
           : 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
       }
 
+      function switchSalesSubView(view) {
+        const isHarvests = view === 'harvests';
+        document.getElementById('subViewHarvests').classList.toggle('hidden', !isHarvests);
+        document.getElementById('subViewSales').classList.toggle('hidden', isHarvests);
+
+        const bH = document.getElementById('subBtnHarvests');
+        const bS = document.getElementById('subBtnSales');
+        bH.className = isHarvests
+          ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition'
+          : 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        bS.className = !isHarvests
+          ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition'
+          : 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      function getHarvestStats(h) {
+        const linked = state.sales.filter(function (s) { return s.harvestId && s.harvestId === h.id; });
+        const soldQty = linked.reduce(function (sum, s) { return sum + (Number(s.qty) || 0); }, 0);
+        const harvestedQty = Number(h.qty) || 0;
+        const remainingQty = harvestedQty - soldQty;
+        const totalRevenue = linked.reduce(function (sum, s) { return sum + (Number(s.amount) || 0); }, 0);
+        return {
+          linked: linked,
+          soldQty: soldQty,
+          harvestedQty: harvestedQty,
+          remainingQty: remainingQty,
+          totalRevenue: totalRevenue,
+          unit: getUnitForPlant(h.plantName)
+        };
+      }
+
       function populatePlantDropdowns() {
-        const selects = [document.getElementById('carePlant'), document.getElementById('salePlant')];
+        const selects = [
+          document.getElementById('carePlant'),
+          document.getElementById('harvestPlant'),
+          document.getElementById('salePlant')
+        ];
         const fyPlants = state.plants.filter(function (p) { return plantMatchesFY(p, selectedFY); });
         const list = fyPlants.length > 0 ? fyPlants : state.plants;
         selects.forEach(function (sel) {
+          if (!sel) return;
           const prev = sel.value;
           if (list.length === 0) {
             sel.innerHTML = '<option value="General Greenhouse">General Greenhouse</option>';
@@ -915,7 +1032,20 @@ function writeTab(ss, name, headers, rows) {
             sel.value = prev;
           }
         });
+        updateHarvestQtyLabel();
         updateSaleQtyLabel();
+        populateHarvestDropdown();
+      }
+
+      function updateHarvestQtyLabel() {
+        const plantSel = document.getElementById('harvestPlant');
+        const label = document.getElementById('harvestQtyLabel');
+        const input = document.getElementById('harvestQty');
+        if (!plantSel || !label || !input) return;
+        const unit = getUnitForPlant(plantSel.value);
+        label.textContent = 'Qty Harvested (' + unit + ') *';
+        input.placeholder = unit === 'pcs' ? 'e.g., 500' : 'e.g., 55';
+        input.step = unit === 'pcs' ? '1' : '0.1';
       }
 
       function updateSaleQtyLabel() {
@@ -924,9 +1054,59 @@ function writeTab(ss, name, headers, rows) {
         const input = document.getElementById('saleQty');
         if (!plantSel || !label || !input) return;
         const unit = getUnitForPlant(plantSel.value);
-        label.textContent = 'Qty Harvested (' + unit + ') *';
+        label.textContent = 'Qty Sold (' + unit + ') *';
         input.placeholder = unit === 'pcs' ? 'e.g., 100' : 'e.g., 25.5';
         input.step = unit === 'pcs' ? '1' : '0.1';
+      }
+
+      function populateHarvestDropdown() {
+        const sel = document.getElementById('saleHarvestId');
+        if (!sel) return;
+        const prev = sel.value;
+        const list = state.harvests
+          .filter(function (h) { return matchesFYDate(h.date, selectedFY); })
+          .slice()
+          .sort(function (a, b) { return b.date.localeCompare(a.date); });
+        let html = '<option value="">None (Standalone / Direct Sale)</option>';
+        list.forEach(function (h) {
+          const st = getHarvestStats(h);
+          const statusTxt = st.remainingQty > 1e-6
+            ? fmtQty(st.remainingQty, st.unit) + ' left'
+            : (st.remainingQty < -1e-6 ? 'Over by ' + fmtQty(Math.abs(st.remainingQty), st.unit) : 'Sold Out');
+          html += '<option value="' + esc(h.id) + '">' + esc(fmtDate(h.date) + ' • ' + h.plantName + ' (' + h.grade + ') — ' + statusTxt) + '</option>';
+        });
+        sel.innerHTML = html;
+        if (prev && Array.from(sel.options).some(function (o) { return o.value === prev; })) {
+          sel.value = prev;
+        }
+        updateSaleHarvestHint();
+      }
+
+      function updateSaleHarvestHint() {
+        const sel = document.getElementById('saleHarvestId');
+        const hint = document.getElementById('saleHarvestHint');
+        if (!sel || !hint) return;
+        const hid = sel.value;
+        if (!hid) {
+          hint.classList.add('hidden');
+          hint.textContent = '';
+          return;
+        }
+        const h = state.harvests.find(function (x) { return x.id === hid; });
+        if (!h) {
+          hint.classList.add('hidden');
+          hint.textContent = '';
+          return;
+        }
+        const st = getHarvestStats(h);
+        hint.classList.remove('hidden');
+        if (st.remainingQty < -1e-6) {
+          hint.className = 'text-xs mt-1 font-medium text-amber-700';
+          hint.textContent = 'Harvested: ' + fmtQty(st.harvestedQty, st.unit) + ' • Sold: ' + fmtQty(st.soldQty, st.unit) + ' • Over by ' + fmtQty(Math.abs(st.remainingQty), st.unit);
+        } else {
+          hint.className = 'text-xs mt-1 font-medium text-teal-700';
+          hint.textContent = 'Harvested: ' + fmtQty(st.harvestedQty, st.unit) + ' • Sold: ' + fmtQty(st.soldQty, st.unit) + ' • Remaining: ' + fmtQty(Math.max(0, st.remainingQty), st.unit);
+        }
       }
 
       function renderHome() {
@@ -938,6 +1118,7 @@ function writeTab(ss, name, headers, rows) {
           const k2 = getFYKey(p.transplantDate); if (k2) fySet[k2] = true;
         });
         state.care.forEach(function (c) { const k = getFYKey(c.date); if (k) fySet[k] = true; });
+        state.harvests.forEach(function (h) { const k = getFYKey(h.date); if (k) fySet[k] = true; });
         state.sales.forEach(function (s) { const k = getFYKey(s.date); if (k) fySet[k] = true; });
         state.expenses.forEach(function (e) { const k = getFYKey(e.date); if (k) fySet[k] = true; });
         const fyKeys = Object.keys(fySet).sort().reverse();
@@ -960,6 +1141,7 @@ function writeTab(ss, name, headers, rows) {
         }
 
         const fyCare = state.care.filter(function (c) { return matchesFYDate(c.date, selectedFY); });
+        const fyHarvests = state.harvests.filter(function (h) { return matchesFYDate(h.date, selectedFY); });
         const fySales = state.sales.filter(function (s) { return matchesFYDate(s.date, selectedFY); });
         const fyExpenses = state.expenses.filter(function (e) { return matchesFYDate(e.date, selectedFY); });
 
@@ -972,9 +1154,10 @@ function writeTab(ss, name, headers, rows) {
           .reduce(function (sum, s) { return sum + (Number(s.amount) || 0); }, 0);
         const totalExp = fyExpenses.reduce(function (sum, e) { return sum + (Number(e.amount) || 0); }, 0);
         const net = totalSales - totalExp;
+        const harvestKpiItems = fyHarvests.concat(fySales.filter(function (s) { return !s.harvestId; }));
 
         document.getElementById('kpiPlants').textContent = activePlants;
-        document.getElementById('kpiHarvest').textContent = fmtHarvestTotals(fySales);
+        document.getElementById('kpiHarvest').textContent = fmtHarvestTotals(harvestKpiItems);
         document.getElementById('kpiSales').textContent = fmtMRU(totalSales);
         document.getElementById('kpiUnpaid').textContent = fmtMRU(unpaid);
         document.getElementById('kpiExpenses').textContent = fmtMRU(totalExp);
@@ -1006,6 +1189,7 @@ function writeTab(ss, name, headers, rows) {
 
         const recent = []
           .concat(fyCare.map(function (c) { return { date: c.date, title: c.activity + ' — ' + c.plantName, sub: c.product || c.notes || 'Care log', tag: 'Care' }; }))
+          .concat(fyHarvests.map(function (h) { return { date: h.date, title: 'Harvested ' + fmtQty(h.qty, getUnitForPlant(h.plantName)) + ' ' + h.plantName + ' (' + h.grade + ')', sub: h.notes || 'Harvest batch', tag: 'Harvest' }; }))
           .concat(fySales.map(function (s) { return { date: s.date, title: fmtQty(s.qty, getSaleUnit(s)) + ' ' + s.plantName + ' (' + s.grade + ')', sub: s.retailer + ' • ' + fmtMRU(s.amount), tag: s.status }; }))
           .concat(fyExpenses.map(function (e) { return { date: e.date, title: e.item, sub: e.type + ' • ' + fmtMRU(e.amount), tag: 'Expense' }; }))
           .sort(function (a, b) { return b.date.localeCompare(a.date); })
@@ -1086,6 +1270,86 @@ function writeTab(ss, name, headers, rows) {
         }).join('');
       }
 
+      function renderHarvests() {
+        const container = document.getElementById('harvestsList');
+        if (!container) return;
+        const list = state.harvests
+          .filter(function (h) {
+            if (!matchesFYDate(h.date, selectedFY)) return false;
+            const st = getHarvestStats(h);
+            if (harvestFilter === 'In Stock') return st.remainingQty > 1e-6;
+            if (harvestFilter === 'Sold Out') return st.remainingQty <= 1e-6;
+            return true;
+          })
+          .slice()
+          .sort(function (a, b) { return b.date.localeCompare(a.date); });
+
+        const remItems = list.map(function (h) {
+          const st = getHarvestStats(h);
+          return { plantName: h.plantName, qty: Math.max(0, st.remainingQty) };
+        });
+        const sumEl = document.getElementById('harvestFilterSummary');
+        if (sumEl) {
+          sumEl.textContent = fmtHarvestTotals(list) + ' harvested • ' + fmtHarvestTotals(remItems) + ' left';
+        }
+
+        if (list.length === 0) {
+          container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">No harvest logs match this filter.</div>';
+          return;
+        }
+        container.innerHTML = list.map(function (h) {
+          const st = getHarvestStats(h);
+          let pillClass = 'bg-teal-50 text-teal-800 border-teal-200';
+          let pillText = fmtQty(st.remainingQty, st.unit) + ' left';
+          if (st.remainingQty < -1e-6) {
+            pillClass = 'bg-amber-50 text-amber-800 border-amber-200';
+            pillText = 'Over by ' + fmtQty(Math.abs(st.remainingQty), st.unit);
+          } else if (st.remainingQty <= 1e-6) {
+            pillClass = 'bg-slate-100 text-slate-700 border-slate-200';
+            pillText = 'Sold Out';
+          }
+          const linkedHtml = st.linked.length > 0
+            ? '<div class="pt-2 border-t border-slate-100 space-y-1.5">' +
+                '<p class="text-[11px] font-semibold text-slate-500">Split Sales (' + st.linked.length + ' • ' + fmtMRU(st.totalRevenue) + ')</p>' +
+                st.linked.map(function (s) {
+                  return (
+                    '<div class="flex items-center justify-between gap-2 text-xs bg-slate-50 rounded-lg px-2.5 py-1.5">' +
+                      '<span class="font-medium text-slate-800 truncate">' + esc(s.retailer) + ' &bull; ' + esc(fmtQty(s.qty, getSaleUnit(s))) + '</span>' +
+                      '<span class="shrink-0 font-semibold text-slate-700">' + fmtMRU(s.amount) + ' <span class="text-[10px] text-slate-500">(' + esc(s.status) + ')</span></span>' +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>'
+            : '';
+          return (
+            '<div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<span class="text-xs font-semibold px-2 py-0.5 rounded-full border ' + pillClass + '">' + esc(pillText) + '</span>' +
+                    '<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">' + esc(h.grade) + '</span>' +
+                    '<span class="text-xs text-slate-500">' + esc(fmtDate(h.date)) + '</span>' +
+                  '</div>' +
+                  '<p class="text-sm font-bold text-slate-900 mt-1">' + esc(h.plantName) + '</p>' +
+                  (h.notes ? '<p class="text-xs text-slate-600 mt-0.5">' + esc(h.notes) + '</p>' : '') +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">' +
+                  '<button type="button" data-split-harvest="' + esc(h.id) + '" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">+ Split Sale</button>' +
+                  '<button type="button" data-edit-harvest="' + esc(h.id) + '" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Edit</button>' +
+                  '<button type="button" data-del-harvest="' + esc(h.id) + '" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Delete</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-3 gap-2 text-xs">' +
+                '<div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500 text-[11px]">Harvested</p><p class="font-semibold text-slate-900 mt-0.5">' + esc(fmtQty(st.harvestedQty, st.unit)) + '</p></div>' +
+                '<div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500 text-[11px]">Sold</p><p class="font-semibold text-slate-900 mt-0.5">' + esc(fmtQty(st.soldQty, st.unit)) + '</p></div>' +
+                '<div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500 text-[11px]">Remaining</p><p class="font-semibold ' + (st.remainingQty < -1e-6 ? 'text-amber-700' : 'text-teal-700') + ' mt-0.5">' + esc(fmtQty(st.remainingQty, st.unit)) + '</p></div>' +
+              '</div>' +
+              linkedHtml +
+            '</div>'
+          );
+        }).join('');
+      }
+
       function renderSales() {
         const container = document.getElementById('salesList');
         const list = state.sales
@@ -1144,6 +1408,10 @@ function writeTab(ss, name, headers, rows) {
             : s.status === 'Partial'
               ? 'bg-sky-50 text-sky-800 border-sky-200'
               : 'bg-amber-50 text-amber-800 border-amber-200';
+          const linkedHarvest = s.harvestId ? state.harvests.find(function (h) { return h.id === s.harvestId; }) : null;
+          const harvestTag = linkedHarvest
+            ? '<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">From Harvest &bull; ' + esc(fmtDate(linkedHarvest.date)) + '</span>'
+            : '';
           return (
             '<div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2">' +
               '<div class="flex items-start justify-between gap-2">' +
@@ -1151,6 +1419,7 @@ function writeTab(ss, name, headers, rows) {
                   '<div class="flex items-center gap-2 flex-wrap">' +
                     '<span class="text-xs font-semibold px-2 py-0.5 rounded-full border ' + badgeClass + '">' + esc(s.status) + '</span>' +
                     '<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">' + esc(s.grade) + '</span>' +
+                    harvestTag +
                     '<span class="text-xs text-slate-500">' + esc(fmtDate(s.date)) + '</span>' +
                   '</div>' +
                   '<p class="text-sm font-bold text-slate-900 mt-1">' + esc(s.retailer) + '</p>' +
@@ -1236,6 +1505,7 @@ function writeTab(ss, name, headers, rows) {
         populatePlantDropdowns();
         renderPlants();
         renderCare();
+        renderHarvests();
         renderSales();
         renderExpenses();
         document.getElementById('syncBadgeText').textContent = scriptUrl
@@ -1261,7 +1531,8 @@ function writeTab(ss, name, headers, rows) {
               syncCalendar: document.getElementById('syncCalendarCheck').checked,
               plants: state.plants.map(function (p) { return Object.assign({}, p, { sowingDate: p.sowingDate ? fmtDate(p.sowingDate) : '', transplantDate: p.transplantDate ? fmtDate(p.transplantDate) : '' }); }),
               care: state.care.map(function (c) { return Object.assign({}, c, { date: fmtDate(c.date) }); }),
-              sales: state.sales.map(function (x) { return Object.assign({}, x, { date: fmtDate(x.date) }); }),
+              harvests: state.harvests.map(function (h) { return Object.assign({}, h, { date: fmtDate(h.date) }); }),
+              sales: state.sales.map(function (x) { return Object.assign({}, x, { date: fmtDate(x.date), harvestId: x.harvestId || '' }); }),
               expenses: state.expenses.map(function (x) { return Object.assign({}, x, { date: fmtDate(x.date) }); })
             })
           });
@@ -1310,6 +1581,7 @@ function writeTab(ss, name, headers, rows) {
           state = {
             plants: Array.isArray(data.plants) ? data.plants : [],
             care: Array.isArray(data.care) ? data.care : [],
+            harvests: Array.isArray(data.harvests) ? data.harvests : (Array.isArray(state.harvests) ? state.harvests : []),
             sales: Array.isArray(data.sales) ? data.sales : [],
             expenses: Array.isArray(data.expenses) ? data.expenses : []
           };
@@ -1481,6 +1753,7 @@ function writeTab(ss, name, headers, rows) {
 
       // Initialize default dates
       document.getElementById('careDate').value = todayStr;
+      document.getElementById('harvestDate').value = todayStr;
       document.getElementById('saleDate').value = todayStr;
       document.getElementById('expDate').value = todayStr;
       document.getElementById('scriptUrlInput').value = scriptUrl;
@@ -1491,7 +1764,33 @@ function writeTab(ss, name, headers, rows) {
         selectedFY = this.value;
         renderAll();
       });
+      document.getElementById('harvestPlant').addEventListener('change', updateHarvestQtyLabel);
       document.getElementById('salePlant').addEventListener('change', updateSaleQtyLabel);
+      document.getElementById('saleHarvestId').addEventListener('change', function () {
+        const hid = this.value;
+        if (hid) {
+          const h = state.harvests.find(function (x) { return x.id === hid; });
+          if (h) {
+            const plantSel = document.getElementById('salePlant');
+            if (!Array.from(plantSel.options).some(function (o) { return o.value === h.plantName; })) {
+              const opt = document.createElement('option');
+              opt.value = h.plantName;
+              opt.textContent = h.plantName;
+              plantSel.appendChild(opt);
+            }
+            plantSel.value = h.plantName;
+            document.getElementById('saleGrade').value = h.grade || 'Grade A';
+            updateSaleQtyLabel();
+            const st = getHarvestStats(h);
+            if (st.remainingQty > 1e-6) {
+              document.getElementById('saleQty').value = st.unit === 'pcs'
+                ? String(Math.round(st.remainingQty))
+                : st.remainingQty.toFixed(1).replace(/\.0$/, '');
+            }
+          }
+        }
+        updateSaleHarvestHint();
+      });
 
       // Navigation listeners
       document.querySelectorAll('.nav-btn').forEach(function (btn) {
@@ -1506,6 +1805,12 @@ function writeTab(ss, name, headers, rows) {
           if (t === 'care') {
             switchTab('plants');
             switchPlantsSubView('care');
+          } else if (t === 'harvests') {
+            switchTab('sales');
+            switchSalesSubView('harvests');
+          } else if (t === 'sales') {
+            switchTab('sales');
+            switchSalesSubView('sales');
           } else {
             switchTab(t);
             if (t === 'plants') switchPlantsSubView('plants');
@@ -1515,6 +1820,8 @@ function writeTab(ss, name, headers, rows) {
 
       document.getElementById('subBtnPlants').addEventListener('click', function () { switchPlantsSubView('plants'); });
       document.getElementById('subBtnCare').addEventListener('click', function () { switchPlantsSubView('care'); });
+      document.getElementById('subBtnHarvests').addEventListener('click', function () { switchSalesSubView('harvests'); });
+      document.getElementById('subBtnSales').addEventListener('click', function () { switchSalesSubView('sales'); });
 
       // Plant Form
       document.getElementById('plantForm').addEventListener('submit', function (e) {
@@ -1599,10 +1906,50 @@ function writeTab(ss, name, headers, rows) {
         if (scriptUrl) pushToSheets(true);
       });
 
+      // Harvest Form
+      document.getElementById('harvestForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const editId = document.getElementById('harvestEditId').value;
+        const entry = {
+          id: editId || uid('h'),
+          date: document.getElementById('harvestDate').value,
+          plantName: document.getElementById('harvestPlant').value,
+          qty: Number(document.getElementById('harvestQty').value) || 0,
+          grade: document.getElementById('harvestGrade').value,
+          notes: document.getElementById('harvestNotes').value.trim()
+        };
+        if (editId) {
+          state.harvests = state.harvests.map(function (h) { return h.id === editId ? entry : h; });
+          showToast('Harvest updated');
+        } else {
+          state.harvests.unshift(entry);
+          showToast('Harvest logged');
+        }
+        document.getElementById('harvestEditId').value = '';
+        document.getElementById('harvestFormTitle').textContent = 'Log Harvest';
+        document.getElementById('cancelHarvestEditBtn').classList.add('hidden');
+        document.getElementById('harvestDate').value = todayStr;
+        document.getElementById('harvestQty').value = '';
+        document.getElementById('harvestNotes').value = '';
+        saveState();
+        renderAll();
+        if (scriptUrl) pushToSheets(true);
+      });
+
+      document.getElementById('cancelHarvestEditBtn').addEventListener('click', function () {
+        document.getElementById('harvestEditId').value = '';
+        document.getElementById('harvestFormTitle').textContent = 'Log Harvest';
+        document.getElementById('harvestDate').value = todayStr;
+        document.getElementById('harvestQty').value = '';
+        document.getElementById('harvestNotes').value = '';
+        this.classList.add('hidden');
+      });
+
       // Sale Form
       document.getElementById('saleForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        state.sales.unshift({
+        const harvestId = document.getElementById('saleHarvestId').value || '';
+        const newSale = {
           id: uid('s'),
           date: document.getElementById('saleDate').value,
           plantName: document.getElementById('salePlant').value,
@@ -1610,14 +1957,25 @@ function writeTab(ss, name, headers, rows) {
           grade: document.getElementById('saleGrade').value,
           retailer: document.getElementById('saleRetailer').value.trim(),
           amount: Number(document.getElementById('saleAmount').value) || 0,
-          status: document.getElementById('saleStatus').value
-        });
+          status: document.getElementById('saleStatus').value,
+          harvestId: harvestId
+        };
+        state.sales.unshift(newSale);
+        let overMsg = false;
+        if (harvestId) {
+          const h = state.harvests.find(function (x) { return x.id === harvestId; });
+          if (h) {
+            const st = getHarvestStats(h);
+            if (st.remainingQty < -1e-6) overMsg = true;
+          }
+        }
+        document.getElementById('saleHarvestId').value = '';
         document.getElementById('saleQty').value = '';
         document.getElementById('saleRetailer').value = '';
         document.getElementById('saleAmount').value = '';
         saveState();
         renderAll();
-        showToast('Harvest & sale saved');
+        showToast(overMsg ? 'Sale saved (Note: sold qty exceeds harvest batch)' : 'Sale saved');
         if (scriptUrl) pushToSheets(true);
       });
 
@@ -1674,6 +2032,19 @@ function writeTab(ss, name, headers, rows) {
             : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0';
         });
         renderCare();
+      });
+
+      document.getElementById('harvestFilterBar').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-harvest-filter]');
+        if (!btn) return;
+        harvestFilter = btn.getAttribute('data-harvest-filter');
+        document.querySelectorAll('#harvestFilterBar button').forEach(function (b) {
+          const active = b === btn;
+          b.className = active
+            ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0'
+            : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0';
+        });
+        renderHarvests();
       });
 
       document.getElementById('salesFilterBar').addEventListener('click', function (e) {
@@ -1755,6 +2126,64 @@ function writeTab(ss, name, headers, rows) {
           return;
         }
 
+        const splitHarvestBtn = e.target.closest('[data-split-harvest]');
+        if (splitHarvestBtn) {
+          const id = splitHarvestBtn.getAttribute('data-split-harvest');
+          const h = state.harvests.find(function (x) { return x.id === id; });
+          if (!h) return;
+          switchTab('sales');
+          switchSalesSubView('sales');
+          populateHarvestDropdown();
+          const hSel = document.getElementById('saleHarvestId');
+          hSel.value = h.id;
+          hSel.dispatchEvent(new Event('change'));
+          document.getElementById('saleDate').value = todayStr;
+          document.getElementById('saleRetailer').focus();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const editHarvestBtn = e.target.closest('[data-edit-harvest]');
+        if (editHarvestBtn) {
+          const id = editHarvestBtn.getAttribute('data-edit-harvest');
+          const h = state.harvests.find(function (x) { return x.id === id; });
+          if (!h) return;
+          document.getElementById('harvestEditId').value = h.id;
+          document.getElementById('harvestDate').value = h.date || todayStr;
+          const pSel = document.getElementById('harvestPlant');
+          if (!Array.from(pSel.options).some(function (o) { return o.value === h.plantName; })) {
+            const opt = document.createElement('option');
+            opt.value = h.plantName;
+            opt.textContent = h.plantName;
+            pSel.appendChild(opt);
+          }
+          pSel.value = h.plantName;
+          updateHarvestQtyLabel();
+          document.getElementById('harvestQty').value = h.qty;
+          document.getElementById('harvestGrade').value = h.grade || 'Grade A';
+          document.getElementById('harvestNotes').value = h.notes || '';
+          document.getElementById('harvestFormTitle').textContent = 'Edit Harvest: ' + h.plantName;
+          document.getElementById('cancelHarvestEditBtn').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const delHarvestBtn = e.target.closest('[data-del-harvest]');
+        if (delHarvestBtn) {
+          const id = delHarvestBtn.getAttribute('data-del-harvest');
+          openConfirm('Delete Harvest', 'Remove this harvest batch? Any linked sales will be kept as standalone sales.', function () {
+            state.harvests = state.harvests.filter(function (x) { return x.id !== id; });
+            state.sales = state.sales.map(function (s) {
+              return s.harvestId === id ? Object.assign({}, s, { harvestId: '' }) : s;
+            });
+            saveState();
+            renderAll();
+            showToast('Harvest deleted');
+            if (scriptUrl) pushToSheets(true);
+          });
+          return;
+        }
+
         const editSaleBtn = e.target.closest('[data-edit-sale]');
         if (editSaleBtn) {
           editingSaleId = editSaleBtn.getAttribute('data-edit-sale');
@@ -1779,6 +2208,7 @@ function writeTab(ss, name, headers, rows) {
             showToast('Retailer name is required');
             return;
           }
+          const existingSale = state.sales.find(function (x) { return x.id === id; });
           const updated = {
             id: id,
             date: card.querySelector('[data-field="date"]').value || todayStr,
@@ -1787,7 +2217,8 @@ function writeTab(ss, name, headers, rows) {
             grade: card.querySelector('[data-field="grade"]').value,
             retailer: retailer,
             amount: Number(card.querySelector('[data-field="amount"]').value) || 0,
-            status: card.querySelector('[data-field="status"]').value
+            status: card.querySelector('[data-field="status"]').value,
+            harvestId: existingSale ? (existingSale.harvestId || '') : ''
           };
           state.sales = state.sales.map(function (x) { return x.id === id ? updated : x; });
           editingSaleId = null;
@@ -1969,8 +2400,11 @@ function writeTab(ss, name, headers, rows) {
         state.care.forEach(function (c) {
           lines.push(['Care', fmtDate(c.date), c.plantName, c.activity + ' ' + c.product, '', '', '', '', '', c.notes].map(csvEsc).join(','));
         });
+        state.harvests.forEach(function (h) {
+          lines.push(['Harvest', fmtDate(h.date), h.plantName, h.id, h.qty, getUnitForPlant(h.plantName), h.grade, '', '', h.notes].map(csvEsc).join(','));
+        });
         state.sales.forEach(function (s) {
-          lines.push(['HarvestSale', fmtDate(s.date), s.plantName, '', s.qty, getSaleUnit(s), s.grade, s.retailer, s.amount, s.status].map(csvEsc).join(','));
+          lines.push(['HarvestSale', fmtDate(s.date), s.plantName, s.harvestId ? 'Harvest:' + s.harvestId : '', s.qty, getSaleUnit(s), s.grade, s.retailer, s.amount, s.status].map(csvEsc).join(','));
         });
         state.expenses.forEach(function (e) {
           lines.push(['Expense', fmtDate(e.date), e.item, '', '', '', '', e.type, e.amount, e.notes].map(csvEsc).join(','));
@@ -1991,8 +2425,8 @@ function writeTab(ss, name, headers, rows) {
       });
 
       document.getElementById('clearDataBtn').addEventListener('click', function () {
-        openConfirm('Clear All Data', 'This will erase all plants, care logs, sales, and expenses stored in this browser.', function () {
-          state = { plants: [], care: [], sales: [], expenses: [] };
+        openConfirm('Clear All Data', 'This will erase all plants, care logs, harvests, sales, and expenses stored in this browser.', function () {
+          state = { plants: [], care: [], harvests: [], sales: [], expenses: [] };
           saveState();
           renderAll();
           document.getElementById('syncModal').classList.add('hidden');
